@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="pt-BR">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>AUXILIO GHOST 2026</title>
+  <meta name="theme-color" content="#A020F0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="https://i.postimg.cc/h4x4KY37/1771683682608.png">
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/h4x4KY37/1771683682608.png">
+  <link rel="manifest" href='data:application/json,{"name": "AUXILIO GHOST 2026", "short_name": "GHOST 2026", "start_url": "/", "display": "standalone", "background_color": "#000000", "theme_color": "#A020F0", "icons": [{"src": "https://i.postimg.cc/h4x4KY37/1771683682608.png", "sizes": "192x192", "type": "image/png"}, {"src": "https://i.postimg.cc/h4x4KY37/1771683682608.png", "sizes": "512x512", "type": "image/png"}]}'>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+  <style>
+:root {
+  --primary-color: #A020F0; /* ROXO FIXO */
+}
+/* RESET & BODY */
+html, body {margin:0; padding:0; height:100%; font-family:'Segoe UI', sans-serif; overflow:hidden; background:black; color:white; user-select:none;}
+canvas{position:fixed; top:0; left:0; width:100%; height:100%; z-index:0;}
+/* LOGIN */
+#loginBox{
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:320px; background:rgba(0,0,0,0.6); backdrop-filter:blur(6px);
+  padding:20px; border-radius:12px; border:1px solid var(--primary-color);
+  text-align:center; z-index:2;
+}
+#loginBox h1{color:var(--primary-color); font-size:26px; margin-bottom:20px; text-shadow:0 0 10px var(--primary-color);}
+#loginBox input[type="password"]{
+  width:100%; padding:8px; border-radius:6px; border:1px solid var(--primary-color); margin-bottom:12px;
+  background:rgba(255,255,255,0.05); color:white; font-size:14px;
+}
+#loginBox button{
+  width:100%; padding:10px; font-weight:bold; font-size:14px;
+  border-radius:8px; border:none; cursor:pointer;
+  background:linear-gradient(to right,var(--primary-color),#000); color:white;
+  box-shadow:0 0 12px var(--primary-color); transition:transform 0.1s ease;
+}
+#loginBox button:active{transform:scale(0.95);}
+#loginMessage{font-size:14px; margin-top:8px; height:18px; color:var(--primary-color); font-weight:bold;}
+.desenvolvedor-login{color:var(--primary-color); margin-top:8px; font-size:13px;}
+/* AJUSTE: BORDAS REDONDAS NA IMAGEM DE LOGIN */
+#loginImage{width:100px; height:100px; object-fit:cover; border-radius:50%; border: 2px solid var(--primary-color); margin-bottom:12px;}
+/* TELA PRINCIPAL */
+#painel-principal{
+  display:none; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:400px; min-height:450px; backdrop-filter:blur(10px); background: rgba(20,0,30,0.5);
+  border:1px solid var(--primary-color); border-radius:15px; padding:16px;
+  box-shadow:0 0 12px var(--primary-color); text-align:center; z-index:2;
+  opacity:0; transition: opacity 0.5s ease;
+}
+#painel-principal h1{ font-size:22px; color:var(--primary-color); margin-bottom:8px; text-shadow:0 0 8px var(--primary-color);}
+#painel-principal .subtitulo{ font-size:16px; color:#d8b4fe; margin-bottom:12px;}
+/* NAV BOTÕES */
+#navButtons{display:flex; justify-content:space-around; margin-bottom:14px;}
+#navButtons button{
+  flex:1; margin:0 4px; padding:8px; font-weight:bold; font-size:14px;
+  border-radius:8px; border:none; cursor:pointer;
+  background:linear-gradient(to right,var(--primary-color),#000); color:white;
+  box-shadow:0 0 10px var(--primary-color); transition:all 0.2s ease;
+  opacity:0.7;
+}
+#navButtons button.active{
+  opacity:1;
+  background:linear-gradient(to right,#bf80ff,var(--primary-color));
+  box-shadow:0 0 18px var(--primary-color);
+}
+#navButtons button:active{filter:brightness(1.3);}
+/* CONTEÚDO DAS TELAS */
+.screen{display:none;}
+.screen.active{display:block;}
+.btn{
+  width:100%; padding:12px; font-weight:bold; font-size:16px;
+  border-radius:10px; border:none; cursor:pointer;
+  color:white; background: linear-gradient(to right, var(--primary-color), #000);
+  box-shadow:0 0 14px var(--primary-color);
+  transition: transform 0.1s ease, filter 0.2s ease;
+  margin-top:14px;
+}
+.btn:active{transform:scale(0.95); filter:brightness(1.4);}
+label{display:block; font-size:14px; margin:8px 0 4px; text-align:left;}
+input[type="checkbox"]{accent-color:var(--primary-color); transform:scale(1.1); margin-right:6px;}
+/* ESTILO DA BARRA NOVA */
+.slider-container { margin: 15px 0; text-align: left; }
+.slider-info { display: flex; justify-content: space-between; font-size: 14px; color: #d8b4fe; margin-bottom: 5px; }
+input[type="range"] {
+  -webkit-appearance: none; width: 100%; height: 6px; background: #2a0044;
+  border-radius: 5px; outline: none; border: 1px solid var(--primary-color);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px;
+  background: white; border-radius: 50%; cursor: pointer;
+  box-shadow: 0 0 8px var(--primary-color);
+}
+.aux-btn{flex:1; margin:0 2px; padding:6px; font-size:14px; border-radius:6px; border:none; cursor:pointer; background:#2a0044; color:white; box-shadow:0 0 8px var(--primary-color); opacity:0.6; transition:all 0.2s ease;}
+.aux-btn.selected{background:var(--primary-color); opacity:1;}
+.aux-btn:active{transform:scale(0.95); filter:brightness(1.3);}
+.desenvolvedor{margin-top:10px; font-size:13px; color:var(--primary-color);}
+#msgSucesso{position:absolute; top:calc(50% + 220px); left:50%; transform:translateX(-50%);
+  background:rgba(0,0,0,0.85); color:var(--primary-color); padding:8px 14px; border-radius:10px;
+  font-weight:bold; font-size:14px; opacity:0; transition:opacity 0.4s ease; text-align:center; z-index:4;}
+#msgSucesso.show{opacity:1;}
+/* INFO / ASSINATURA LADO A LADO */
+.info-card {
+  background: rgba(160, 32, 240, 0.1);
+  border: 1px solid var(--primary-color);
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 10px;
+}
+.info-card h4 { margin: 0 0 10px 0; color: var(--primary-color); font-size: 14px; text-align: center; border-bottom: 1px solid #333; padding-bottom: 5px; }
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
+.info-item { font-size: 11px; color: #ccc; margin-bottom: 2px; }
+.info-item b { color: white; display: block; font-size: 12px; }
+.cronometro-box { color: var(--primary-color) !important; font-family: monospace; font-size: 13px; font-weight: bold; }
+/* TIKTOK */
+.tiktok-container {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  margin: 10px 0; text-decoration: none; background: rgba(255,255,255,0.1);
+  padding: 8px; border-radius: 50px; border: 1px solid var(--primary-color);
+}
+.tiktok-pfp { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--primary-color); object-fit: cover; }
+.tiktok-name { color: white; font-weight: bold; font-size: 14px; }
+/* COMO ATIVAR RESTAURADO */
+.como-ativar {
+  margin-top: 15px; padding: 10px; background: rgba(160, 32, 240, 0.15);
+  border: 1px dashed var(--primary-color); border-radius: 8px; text-align: center;
+}
+.como-ativar h3 { margin: 0 0 5px 0; color: var(--primary-color); font-size: 15px; text-shadow: 0 0 5px var(--primary-color); }
+.como-ativar p { margin: 0; font-size: 13px; line-height: 1.4; color: #efefef; }
+#bannerInject {
+  position:fixed; top:10px; left:50%; transform:translateX(-50%);
+  background:var(--primary-color); color:white; padding:10px 20px;
+  font-weight:bold; font-size:18px; border-radius:8px;
+  box-shadow:0 0 12px var(--primary-color); display:none; z-index:10;
+}
+/* MODAL DE SELEÇÃO DE JOGO */
+#modalGame {
+  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 100;
+  justify-content: center; align-items: center;
+}
+.modal-content {
+  background: #111; border: 2px solid var(--primary-color);
+  padding: 25px; border-radius: 15px; width: 300px; text-align: center;
+  box-shadow: 0 0 30px var(--primary-color);
+}
+.game-option {
+  background: linear-gradient(to right, var(--primary-color), #000);
+  color: white; border: none; padding: 15px; width: 100%;
+  margin: 10px 0; border-radius: 10px; font-weight: bold;
+  cursor: pointer; transition: 0.2s; font-size: 14px;
+}
+.game-option:active { transform: scale(0.95); }
+#temaButtons { display:flex; justify-content:center; gap:10px; margin-top:12px; }
+#temaButtons button{ padding:6px 14px; border:none; border-radius:6px; cursor:pointer; font-weight:bold; color:black;}
+#temaAzul{background:blue; color:white;}
+#temaAmarelo{background:yellow;}
+#temaRosa{background:pink;}
+</style>
+ </head>
+ <body>
+  <canvas id="loginStarsCanvas"></canvas>
+  <div id="loginBox">
+   <img id="loginImage" src="https://i.postimg.cc/h4x4KY37/1771683682608.png" alt="Imagem Login">
+   <h1>Auxílio External @auxilio.ghost.2.0</h1>
+   <input type="password" id="senha" placeholder="Adicione Sua Key">
+   <button id="btnLogin">ACESSAR PAINEL</button>
+   <div class="desenvolvedor-login">@auxiliomghost.2.0</div>
+   <div id="loginMessage"></div>
+  </div>
+  <div id="painel-principal">
+   <div id="navButtons">
+    <button id="btnFFH4X" class="active">FFH4X</button>
+    <button id="btnSensiAndroid">SENSI ANDROID</button>
+    <button id="btnSensiIphone">SENSI IPHONE</button>
+    <button id="btnInfo">INFO</button>
+   </div>
+   <div id="screenOpcoes" class="screen active">
+    <h1>Auxílio @ghost</h1>
+    <div class="subtitulo">Painel External @auxilio.ghost.2.0, Um Dos Melhores Do Cenário!!!</div>
+    <label><input type="checkbox" id="auxCabeca">Aimbot Legit</label> <label><input type="checkbox" id="aimFov">Norecoil Full</label>
+    <div class="slider-container">
+     <div class="slider-info">
+      <span>Preciso Estabilizador</span> <b id="valorEstabilidade">9</b>
+     </div>
+     <input type="range" id="sliderEstabilidade" min="0" max="10" value="9">
+    </div>
+    <div id="tipoFocoButtons" style="margin:12px 0;">
+     <label>Tipo de Foco</label>
+     <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+      <button class="aux-btn" data-value="cabeca">Cabeça</button>
+      <button class="aux-btn" data-value="pescoco">Pescoço</button>
+      <button class="aux-btn" data-value="peito">Peito</button>
+     </div>
+    </div>
+    <div id="auxilioHeadButtons" style="margin:12px 0;">
+     <label>Auxílio Head</label>
+     <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+      <button class="aux-btn" data-value="leve">Leve</button>
+      <button class="aux-btn" data-value="medio">Médio</button>
+      <button class="aux-btn" data-value="forte">Forte</button>
+     </div>
+    </div>
+    <button class="btn" id="btnInject">INJECT</button>
+    <div class="desenvolvedor">Criador Oficial ghost</div>
+   </div>
+   <div id="screenSensiAndroid" class="screen">
+    <h1>SENSI ANDROID</h1>
+    <div class="subtitulo">Sensibilidade Gerada Para Android</div>
+    <div id="sensiBoxAndroid" class="sensiBox">
+     <label class="sensi-label">Geral: <span class="sensi-value" id="sensiGeralAndroid">--</span></label> <label class="sensi-label">Red Dot: <span class="sensi-value" id="sensiRedDotAndroid">--</span></label> <label class="sensi-label">2x: <span class="sensi-value" id="sensi2xAndroid">--</span></label> <label class="sensi-label">4x: <span class="sensi-value" id="sensi4xAndroid">--</span></label> <label class="sensi-label">Botão: <span class="sensi-value" id="sensiBotaoAndroid">--</span></label> <label class="sensi-label">DPI: <span class="sensi-value" id="sensiDpiAndroid">--</span></label>
+     <button class="btn" id="btnGerarSensiAndroid">GERAR SENSI</button>
+    </div>
+   </div>
+   <div id="screenSensiIphone" class="screen">
+    <h1>SENSI IPHONE</h1>
+    <div class="subtitulo">Sensibilidade Gerada Para iPhone</div>
+    <div id="sensiBoxIphone" class="sensiBox">
+     <label class="sensi-label">Geral: <span class="sensi-value" id="sensiGeralIphone">--</span></label> <label class="sensi-label">Red Dot: <span class="sensi-value" id="sensiRedDotIphone">--</span></label> <label class="sensi-label">2x: <span class="sensi-value" id="sensi2xIphone">--</span></label> <label class="sensi-label">4x: <span class="sensi-value" id="sensi4xIphone">--</span></label> <label class="sensi-label">Botão: <span class="sensi-value" id="sensiBotaoIphone">--</span></label> <label class="sensi-label">Ciclos: <span class="sensi-value" id="sensiCiclosIphone">--</span></label>
+     <button class="btn" id="btnGerarSensiIphone">GERAR SENSI</button>
+    </div>
+   </div>
+   <div id="screenInfo" class="screen">
+    <div class="info-card">
+     <h4>DETALHES DO ACESSO</h4>
+     <div class="info-grid">
+      <div class="info-item">
+       SUA KEY: <b id="infoKey">---</b>
+      </div>
+      <div class="info-item">
+       DATA EXP: <b id="infoData">---</b>
+      </div>
+      <div class="info-item">
+       HORÁRIO: <b id="infoHora">---</b>
+      </div>
+      <div class="info-item">
+       RESTANTE: <b id="infoTimer" class="cronometro-box">00h 00m 00s</b>
+      </div>
+     </div>
+    </div>
+    <a href="https://www.tiktok.com/@auxilio.ghost.2.0?_r=1&amp;_t=ZS-948EofglQCy" target="_blank" class="tiktok-container"> <img src="https://i.postimg.cc/h4x4KY37/1771683682608.png" class="tiktok-pfp" alt="PFP"> <span class="tiktok-name">@auxilio.ghost.2.0</span> </a>
+    <div class="como-ativar">
+     <h3>COMO ATIVAR:</h3>
+     <p>Ative com o jogo aberto no lobby ou no treinamento para ter um melhor desempenho.</p>
+    </div>
+    <div id="temaButtons">
+     <button id="temaAzul">AZUL</button>
+     <button id="temaAmarelo">AMARELO</button>
+     <button id="temaRosa">ROSA</button>
+    </div>
+    <button class="btn" id="btnInjectInfo">INJECT</button>
+   </div>
+  </div>
+  <div id="modalGame">
+   <div class="modal-content">
+    <h3 style="color:var(--primary-color); margin-top:0;">INJEÇÃO CONCLUÍDA!</h3>
+    <p style="font-size:14px; margin-bottom:15px;">Escolha o Free Fire para abrir agora:</p>
+    <button class="game-option" onclick="abrirJogo('com.dts.freefireth')">FREE FIRE NORMAL</button>
+    <button class="game-option" onclick="abrirJogo('com.dts.freefiremax')">FREE FIRE MAX</button>
+    <button style="background:none; border:none; color:#777; cursor:pointer; margin-top:10px; font-size:12px;" onclick="fecharModal()">FECHAR</button>
+   </div>
+  </div>
+  <div id="bannerInject">CÓDIGOS INJETADOS!!! 😈</div>
+  <div id="msgSucesso"></div>
+  <audio id="rainAudio" src="https://www.soundjay.com/nature/rain-01.mp3" autoplay loop playsinline></audio>
+  <script>
+// LOGICA DE INSTALAÇÃO
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+// FIREBASE
+const firebaseConfig = { databaseURL: "https://meus-bb-e5aba-default-rtdb.firebaseio.com/" };
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+const rainAudio = document.getElementById('rainAudio'); 
+rainAudio.volume = 0.15;
+const btnLogin = document.getElementById('btnLogin');
+const senhaInput = document.getElementById('senha');
+const loginBox = document.getElementById('loginBox');
+const painel = document.getElementById('painel-principal');
+const loginMessage = document.getElementById('loginMessage');
+const msgSucesso = document.getElementById('msgSucesso');
+let cronometroInterval;
+btnLogin.addEventListener('click', ()=>{
+  const keyInserida = senhaInput.value.trim();
+  if(keyInserida === "") { loginMessage.textContent = "DIGITE UMA KEY"; return; }
+  database.ref('keys/' + keyInserida).once('value').then((snapshot) => {
+    if (snapshot.exists()) {
+      const dados = snapshot.val();
+      const expira = dados.expira;
+      document.getElementById('infoKey').textContent = keyInserida;
+      if(expira === "VITALICIO") {
+          document.getElementById('infoData').textContent = "NUNCA";
+          document.getElementById('infoHora').textContent = "---";
+          document.getElementById('infoTimer').textContent = "INFINITO";
+      } else {
+          const dataExp = new Date(expira);
+          document.getElementById('infoData').textContent = dataExp.toLocaleDateString('pt-BR');
+          document.getElementById('infoHora').textContent = dataExp.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+          startUserTimer(expira);
+      }
+      msgSucesso.textContent="KEY VÁLIDA! ACESSANDO...";
+      msgSucesso.classList.add("show");
+      setTimeout(()=>{
+        msgSucesso.classList.remove("show");
+        loginBox.style.opacity='0';
+        setTimeout(()=>{
+          loginBox.style.display='none';
+          painel.style.display='block';
+          setTimeout(()=>{ painel.style.opacity='1'; },50);
+        },500);
+      },1500);
+    } else {
+      loginMessage.textContent="KEY INVÁLIDA OU EXPIRADA";
+    }
+  });
+});
+const slider = document.getElementById('sliderEstabilidade');
+const valEst = document.getElementById('valorEstabilidade');
+slider.oninput = function() { valEst.innerHTML = this.value; }
+function startUserTimer(target) {
+    if(cronometroInterval) clearInterval(cronometroInterval);
+    cronometroInterval = setInterval(() => {
+        const diff = target - Date.now();
+        if(diff <= 0) {
+            document.getElementById('infoTimer').textContent = "EXPIRADO";
+            location.reload();
+            return;
+        }
+        const h = Math.floor(diff/3600000);
+        const m = Math.floor((diff%3600000)/60000);
+        const s = Math.floor((diff%60000)/1000);
+        document.getElementById('infoTimer').textContent = `${h}h ${m}m ${s}s`;
+    }, 1000);
+}
+const tabs = [{btn:'btnFFH4X', screen:'screenOpcoes'}, {btn:'btnSensiAndroid', screen:'screenSensiAndroid'}, {btn:'btnSensiIphone', screen:'screenSensiIphone'}, {btn:'btnInfo', screen:'screenInfo'}];
+tabs.forEach(t=>{
+  document.getElementById(t.btn).addEventListener('click', ()=>{ 
+    tabs.forEach(x=>{document.getElementById(x.btn).classList.remove('active'); document.getElementById(x.screen).classList.remove('active');});
+    document.getElementById(t.btn).classList.add('active'); document.getElementById(t.screen).classList.add('active');
+  });
+});
+['tipoFocoButtons','auxilioHeadButtons'].forEach(cid=>{
+  const btns = document.querySelectorAll(`#${cid} .aux-btn`);
+  btns.forEach(b=>{ b.addEventListener('click', ()=>{ btns.forEach(x=>x.classList.remove('selected')); b.classList.add('selected'); }); });
+});
+function injectAction(){
+  const isNorecoil = document.getElementById('aimFov').checked;
+  msgSucesso.textContent = "INJETANDO CÓDIGOS...";
+  msgSucesso.classList.add("show");
+  
+  if(isNorecoil) { console.log("Processando Registros..."); }
+  setTimeout(()=>{
+    document.getElementById('bannerInject').style.display = "block";
+    msgSucesso.textContent = "CÓDIGOS INJETADOS!!! 😈";
+    setTimeout(()=>{ 
+      msgSucesso.classList.remove("show");
+      document.getElementById('modalGame').style.display = "flex";
+    }, 1500);
+  }, 2500);
+}
+function abrirJogo(packageName) {
+    fecharModal();
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    const isMax = packageName.includes('max');
+    if (isIOS) {
+        // Esquemas de URL corretos para iOS abrir o app diretamente
+        const schemeIOS = isMax ? "freefiremax://" : "freefire://";
+        window.location.href = schemeIOS;
+        
+        // Fallback: Se o app não abrir em 2 segundos, tenta a App Store (opcional)
+        setTimeout(() => {
+            if (!document.hidden) {
+                const storeLink = isMax ? "https://apps.apple.com/br/app/free-fire-max/id1543443705" : "https://apps.apple.com/br/app/free-fire/id1300146617";
+                window.location.href = storeLink;
+            }
+        }, 2000);
+    } else {
+        // Lógica original do Android (Mantida intacta)
+        const schemeAndroid = isMax ? 'freefiremax' : 'freefire';
+        window.location.href = `intent://#Intent;scheme=${schemeAndroid};package=${packageName};end`;
+    }
+}
+function fecharModal() { document.getElementById('modalGame').style.display = "none"; }
+document.getElementById("btnInject").addEventListener("click", injectAction);
+document.getElementById("btnInjectInfo").addEventListener("click", injectAction);
+document.getElementById("btnGerarSensiAndroid").addEventListener("click", ()=>{
+  const geral = Math.floor(Math.random()*21)+80;
+  document.getElementById("sensiGeralAndroid").textContent = geral;
+  document.getElementById("sensiRedDotAndroid").textContent = Math.floor(geral*0.9);
+  document.getElementById("sensi2xAndroid").textContent = Math.floor(geral*0.8);
+  document.getElementById("sensi4xAndroid").textContent = Math.floor(geral*0.7);
+  document.getElementById("sensiBotaoAndroid").textContent = Math.floor(Math.random()*31)+30;
+  document.getElementById("sensiDpiAndroid").textContent = Math.floor(Math.random()*400)+500;
+});
+document.getElementById("btnGerarSensiIphone").addEventListener("click", ()=>{
+  const geral = Math.floor(Math.random()*21)+80;
+  document.getElementById("sensiGeralIphone").textContent = geral;
+  document.getElementById("sensiRedDotIphone").textContent = Math.floor(geral*0.9);
+  document.getElementById("sensi2xIphone").textContent = Math.floor(geral*0.8);
+  document.getElementById("sensi4xIphone").textContent = Math.floor(geral*0.7);
+  document.getElementById("sensiBotaoIphone").textContent = Math.floor(Math.random()*31)+30;
+  document.getElementById("sensiCiclosIphone").textContent = Math.floor(Math.random()*5)+1;
+});
+const canvas = document.getElementById('loginStarsCanvas'); const ctx = canvas.getContext('2d');
+function res(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+window.addEventListener('resize', res); res();
+let sts = []; for(let i=0; i<150; i++) sts.push({x:Math.random()*canvas.width, y:Math.random()*canvas.height, r:1+Math.random()*2, s:0.2+Math.random()*0.3});
+function drw(){ ctx.clearRect(0,0,canvas.width,canvas.height); sts.forEach(s=>{ ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fillStyle="white"; ctx.fill(); s.y+=s.s; if(s.y>canvas.height){s.y=0; s.x=Math.random()*canvas.width;}}); requestAnimationFrame(drw);}
+drw();
+document.getElementById('temaAzul').addEventListener('click', ()=> document.documentElement.style.setProperty('--primary-color','blue'));
+document.getElementById('temaAmarelo').addEventListener('click', ()=> document.documentElement.style.setProperty('--primary-color','yellow'));
+document.getElementById('temaRosa').addEventListener('click', ()=> document.documentElement.style.setProperty('--primary-color','pink'));
+</script>
+ </body>
+  </html>
